@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>¿Quién quiere ser Eco-millonario? — Ecosistemas 4°</title>
+<style>
+  :root{
+    --bg:#0b2a3a; --card:#f7fbfd; --accent:#1db3a7; --accent2:#ffb600;
+    --good:#2bb673; --bad:#e04b4b; --muted:#6b7b86;
+    font-family: "Inter", system-ui, Arial, sans-serif;
+  }
+  body{ margin:0; background:linear-gradient(180deg,#031722 0%, #0b2a3a 100%); color:#0b2a3a; }
+  .container{ max-width:1000px; margin:28px auto; padding:22px; background:rgba(255,255,255,0.04); border-radius:14px; box-shadow:0 10px 30px rgba(2,8,23,0.6); }
+  header{ display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+  header h1{ color:#fff; margin:0; font-size:20px; }
+  header p{ margin:0; color:#cfeff2; font-size:13px; }
+  .game-row{ display:grid; grid-template-columns: 1fr 320px; gap:20px; align-items:start; }
+  .card{ background:var(--card); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(3,10,20,0.25); }
+  .question-area{ min-height:160px; }
+  .question{ font-weight:700; font-size:18px; color:#073244; margin-bottom:12px; }
+  .choices{ display:grid; gap:10px; }
+  .choice{ background:#eef7f6; border:2px solid transparent; padding:10px 12px; border-radius:8px; cursor:pointer; transition:all .18s; font-weight:600; color:#03313a; }
+  .choice:hover{ transform:translateY(-3px); box-shadow:0 6px 16px rgba(1,28,33,0.08); }
+  .choice.correct{ border-color:rgba(43,182,115,0.4); background:linear-gradient(90deg, rgba(43,182,115,0.12), #eefbf7); }
+  .choice.wrong{ border-color:rgba(224,75,75,0.3); background:#fff3f3; color:#7a2b2b; }
+  .meta{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px; flex-wrap:wrap; }
+  .btn{ background:var(--accent); color:white; padding:8px 12px; border-radius:10px; border:none; cursor:pointer; font-weight:700; }
+  .btn.secondary{ background:#f0f7f6; color:#01303a; border:1px solid #d6efea; }
+  .ladder{ background:#062b35; color:#cdefee; padding:12px; border-radius:10px; }
+  .prize{ display:flex; flex-direction:column; gap:6px; }
+  .prize .step{ display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; font-size:13px; }
+  .step.current{ background:linear-gradient(90deg,#0a6b63,#0f8f7e); color:#fff; font-weight:800; }
+  .progress{ height:12px; background:#e8f6f4; border-radius:999px; overflow:hidden; }
+  .progress > i{ display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); width:0%; transition:width .5s; }
+  .badges{ display:flex; gap:10px; flex-wrap:wrap; }
+  .badge{ background:linear-gradient(180deg,#fff,#f0f6f5); padding:6px 10px; border-radius:999px; display:flex; gap:8px; align-items:center; font-weight:700; font-size:13px; box-shadow:0 6px 12px rgba(2,8,23,0.06); }
+  .badge .icon{ width:34px; height:34px; display:inline-grid; place-items:center; border-radius:999px; background:#fff; box-shadow:0 4px 8px rgba(2,8,23,0.06); }
+  .center { text-align:center; }
+  .hidden{ display:none !important; }
+  .feedback{ padding:12px; border-radius:10px; margin-top:12px; font-weight:700; color:#fff; }
+  .feedback.good{ background:linear-gradient(90deg,#2bb673,#0ea27d); }
+  .feedback.bad{ background:linear-gradient(90deg,#e04b4b,#ff7a7a); }
+  footer.small{ margin-top:12px; color:var(--muted); font-size:13px; }
+  /* Modal */
+  .modal-backdrop{ position:fixed; inset:0;background:rgba(2,6,10,0.6); display:grid; place-items:center; z-index:60; }
+  .modal{ width:90%; max-width:560px; background:var(--card); padding:20px; border-radius:12px; box-shadow:0 18px 50px rgba(2,8,23,0.6); }
+  .modal h2{ margin:0 0 8px 0; color:#073244; }
+  .modal p{ margin:0 0 12px 0; color:#35555a; }
+  .small-muted{ font-size:13px; color:var(--muted); }
+  /* responsive */
+  @media (max-width:900px){
+    .game-row{ grid-template-columns: 1fr; }
+    .ladder{ order:2; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div style="width:58px;height:58px;border-radius:12px;background:linear-gradient(180deg,var(--accent),#0a816d);display:grid;place-items:center;color:white;font-weight:900;font-size:18px;">ECO</div>
+    <div>
+      <h1>¿Quién quiere ser Eco-millonario? — Ecosistemas (4°)</h1>
+      <p>15 preguntas · 3 niveles · Badges por logros · Feedback inmediato · Explicaciones didácticas</p>
+    </div>
+  </header>
+
+  <div class="game-row">
+    <div class="card">
+      <div class="question-area">
+        <div id="levelTag" class="small-muted">Nivel: Fácil</div>
+        <div id="questionText" class="question">Pulse COMENZAR para iniciar el juego.</div>
+        <div id="choices" class="choices"></div>
+        <div id="explanation" class="small-muted" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="meta">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="progress" style="width:220px;">
+            <i id="progressBar"></i>
+          </div>
+          <div class="small-muted" id="progressText">0 / 15</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btnNext" class="btn" disabled>Siguiente →</button>
+          <button id="btnStart" class="btn secondary">Comenzar</button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div class="badges" id="badgesArea">
+          <div class="badge"><div class="icon">⭐</div>Nuevo jugador</div>
+        </div>
+        <div class="small-muted">Puntaje: <strong id="score">0</strong></div>
+      </div>
+
+      <div class="center" style="margin-top:14px;">
+        <div class="small-muted">Consejo: lee las preguntas con atención y elige la mejor respuesta. Si fallas, recibirás la explicación.</div>
+      </div>
+    </div>
+
+    <aside class="card ladder">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-weight:800;color:#dff6f2">Tabla de premios</div>
+        <div class="small-muted">Aciertos: <strong id="correctCount">0</strong></div>
+      </div>
+      <div class="prize" id="prizeList"></div>
+
+      <hr style="border:none;border-top:1px dashed rgba(255,255,255,0.06);margin:10px 0" />
+      <div style="font-weight:700;color:#cfeff2;margin-bottom:8px;">Insignias desbloqueables</div>
+      <div class="small-muted" style="margin-bottom:10px;">Gana insignias al alcanzar metas.</div>
+      <div class="badges" id="allBadges">
+        <div class="badge" id="badge1"><div class="icon">🌱</div>Explorador (5)</div>
+        <div class="badge" id="badge2"><div class="icon">🦋</div>Guardabosques (10)</div>
+        <div class="badge" id="badge3"><div class="icon">🏆</div>Maestro Eco (15)</div>
+      </div>
+      <footer class="small">Diseñado para estudiantes de cuarto grado — profesores: puede usarse como evaluación formativa.</footer>
+    </aside>
+  </div>
+</div>
+
+<!-- Modales -->
+<div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="modalTitle">¡Felicidades!</h2>
+    <p id="modalMsg">Has respondido correctamente.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button id="modalClose" class="btn">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+  Juego: Eco-millonario
+  15 preguntas; dificultad: 3 niveles (1-5 fácil, 6-10 medio, 11-15 difícil)
+  - Muestra felicitación en acierto (modal)
+  - Retroalimentación con explicación al fallar
+  - Badges por 5, 10, 15 aciertos
+  - Guardado de mejor puntaje en localStorage
+*/
+const questions = [
+  // Fácil (1-5)
+  { q: "¿Qué es un ecosistema?", choices: ["Un tipo de planta","Un lugar donde interactúan seres vivos y el ambiente","Un animal nuevo"], correct:1, diff:"Fácil", exp:"Un ecosistema es un sistema formado por los seres vivos (comunidad) y su entorno físico (suelo, agua, aire) que interactúan entre sí." },
+  { q: "¿Cuál de estos es un factor biótico?", choices: ["La temperatura","Un árbol","El agua"], correct:1, diff:"Fácil", exp:"Los factores bióticos son los seres vivos, como plantas, animales, hongos y microorganismos. Un árbol es biótico." },
+  { q: "¿Cuál de estos es un factor abiótico?", choices: ["Un insecto","La luz solar","Un pájaro"], correct:1, diff:"Fácil", exp:"Los factores abióticos son elementos no vivos como la luz, temperatura, agua y suelo. La luz solar es abiótica." },
+  { q: "¿Qué necesitan las plantas para producir su alimento (fotosíntesis)?", choices: ["Luz, agua y dióxido de carbono","Solo tierra","Comer otros animales"], correct:0, diff:"Fácil", exp:"Las plantas realizan fotosíntesis usando luz, agua y dióxido de carbono para elaborar su alimento." },
+  { q: "¿Cómo llamamos a los animales que se comen a otros animales?", choices: ["Productores","Consumidores","Descomponedores"], correct:1, diff:"Fácil", exp:"Los consumidores (carnívoros, herbívoros y omnívoros) se alimentan de otros organismos." },
+
+  // Medio (6-10)
+  { q: "¿Qué hacen los descomponedores en un ecosistema?", choices: ["Producen oxígeno","Descomponen materia muerta y reciclan nutrientes","Producen energía solar"], correct:1, diff:"Medio", exp:"Los descomponedores (hongos, bacterias) descomponen restos y devuelven nutrientes al suelo." },
+  { q: "Un hábitat es:", choices: ["El alimento de un animal","El lugar donde vive un organismo","Un tipo de clima"], correct:1, diff:"Medio", exp:"El hábitat es el lugar específico donde vive un organismo, con sus recursos." },
+  { q: "Si disminuye el agua en un lago, ¿qué factor cambia principalmente?", choices: ["Biótico","Abiótico","Cultural"], correct:1, diff:"Medio", exp:"La cantidad de agua es un factor abiótico; cambios en abióticos afectan a los organismos." },
+  { q: "¿Qué relación es cuando dos especies se benefician mutuamente?", choices: ["Depredación","Mutualismo","Parasitismo"], correct:1, diff:"Medio", exp:"En el mutualismo, ambas especies obtienen beneficios (ej. abeja y flor)." },
+  { q: "¿Qué ejemplo describe mejor una cadena alimentaria simple?", choices: ["Planta → Conejo → Zorro","Agua → Sol → Nube","Roca → Arena → Playa"], correct:0, diff:"Medio", exp:"Una cadena alimentaria muestra quién come a quién: productor → consumidor → depredador." },
+
+  // Difícil (11-15)
+  { q: "¿Qué es la biodiversidad?", choices: ["La variedad de seres vivos en un lugar","Solo la cantidad de plantas","La cantidad de lluvia"], correct:0, diff:"Difícil", exp:"La biodiversidad es la variedad de especies, genes y ecosistemas en un área." },
+  { q: "¿Cuál es un efecto negativo de la deforestación en un ecosistema?", choices: ["Aumenta hábitats","Reduce biodiversidad y erosión del suelo","Mejora la calidad del agua"], correct:1, diff:"Difícil", exp:"La deforestación reduce especies, altera ciclos del agua y provoca erosión." },
+  { q: "¿Qué tipo de organismo puede fijar nitrógeno en el suelo?", choices: ["Algunas bacterias","Peces grandes","Rocas"], correct:0, diff:"Difícil", exp:"Ciertas bacterias en raíces de leguminosas fijan nitrógeno atmosférico para las plantas." },
+  { q: "¿Cuál es el papel de los productores en un ecosistema?", choices: ["Transformar energía solar en materia orgánica","Consumir a otros animales","Romper la materia muerta"], correct:0, diff:"Difícil", exp:"Los productores (plantas, algas) convierten energía solar en energía química (alimento)." },
+  { q: "Si una especie invasora entra en un ecosistema, normalmente:", choices: ["No afecta a nadie","Puede competir y desplazar especies nativas","Aumenta automáticamente la biodiversidad positiva"], correct:1, diff:"Difícil", exp:"Las especies invasoras compiten por recursos y pueden reducir poblaciones nativas." }
+];
+
+// premios (puede ser "dinero" simbólico o puntos)
+const prizeSteps = [
+  "₱ 100", "₱ 200", "₱ 300", "₱ 500", "₱ 1.000",
+  "₱ 2.000", "₱ 4.000", "₱ 8.000", "₱ 16.000", "₱ 32.000",
+  "₱ 64.000", "₱ 125.000", "₱ 250.000", "₱ 500.000", "₱ 1.000.000"
+];
+
+let state = {
+  idx: -1,
+  score: 0,
+  correctCount: 0,
+  streak: 0,
+  answered: 0,
+  bestScore: parseInt(localStorage.getItem('eco_best') || '0',10)
+};
+
+// Elementos DOM
+const questionText = document.getElementById('questionText');
+const choicesDiv = document.getElementById('choices');
+const btnNext = document.getElementById('btnNext');
+const btnStart = document.getElementById('btnStart');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const scoreEl = document.getElementById('score');
+const prizeList = document.getElementById('prizeList');
+const levelTag = document.getElementById('levelTag');
+const explanation = document.getElementById('explanation');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalMsg = document.getElementById('modalMsg');
+const modalClose = document.getElementById('modalClose');
+const correctCountEl = document.getElementById('correctCount');
+const badgesArea = document.getElementById('badgesArea');
+const allBadges = { 1: document.getElementById('badge1'), 2: document.getElementById('badge2'), 3: document.getElementById('badge3') };
+
+// Inicializa tabla de premios
+function renderPrizeList(){
+  prizeList.innerHTML = '';
+  for(let i=prizeSteps.length-1;i>=0;i--){
+    const div = document.createElement('div');
+    div.className = 'step' + (i === state.idx ? ' current' : '');
+    div.innerHTML = `<span>${i+1}. ${i === state.idx ? '➡ ' : ''}</span><span>${prizeSteps[i]}</span>`;
+    prizeList.appendChild(div);
+  }
+}
+renderPrizeList();
+
+// Utilidades
+function setProgress(){
+  const pct = Math.round((state.answered / questions.length) * 100);
+  progressBar.style.width = pct + '%';
+  progressText.textContent = `${state.answered} / ${questions.length}`;
+}
+
+function updateUIForQuestion(i){
+  const item = questions[i];
+  levelTag.textContent = `Nivel: ${item.diff}`;
+  questionText.textContent = (i+1) + ". " + item.q;
+  choicesDiv.innerHTML = '';
+  explanation.textContent = '';
+  btnNext.disabled = true;
+
+  item.choices.forEach((c, idx)=>{
+    const el = document.createElement('div');
+    el.className = 'choice';
+    el.setAttribute('data-idx', idx);
+    el.innerHTML = `<strong>${String.fromCharCode(65+idx)}</strong>. ${c}`;
+    el.addEventListener('click', ()=> handleChoiceClick(el, idx, item));
+    choicesDiv.appendChild(el);
+  });
+
+  // actualiza prizeList highlight
+  renderPrizeList();
+  scoreEl.textContent = state.score;
+  correctCountEl.textContent = state.correctCount;
+  setProgress();
+}
+
+// Cuando se elige una opción
+function handleChoiceClick(el, choiceIdx, item){
+  if(btnNext.disabled === false) return; // ya respondido
+  // Bloquear todas las opciones visualmente
+  const all = document.querySelectorAll('.choice');
+  all.forEach(ch => ch.style.pointerEvents = 'none');
+
+  const correctIdx = item.correct;
+  // Marcar aciertos/errores
+  if(choiceIdx === correctIdx){
+    el.classList.add('correct');
+    onCorrect(item);
+  } else {
+    el.classList.add('wrong');
+    // también marcar la correcta
+    const correctEl = Array.from(all).find(x => parseInt(x.getAttribute('data-idx')) === correctIdx);
+    if(correctEl) correctEl.classList.add('correct');
+    onWrong(item);
+  }
+  // Mostrar explicación
+  explanation.textContent = "Explicación: " + item.exp;
+  btnNext.disabled = false;
+}
+
+// Lógica acierto
+function onCorrect(item){
+  state.score += 100; // puntos por acierto (ajustable)
+  state.correctCount += 1;
+  state.streak += 1;
+  state.answered += 1;
+  // premio especial por alcanzar x aciertos
+  checkBadges();
+  // Modal felicitación
+  showModal('¡Respuesta correcta! 🎉', `¡Muy bien! ${item.q}\n\nHas ganado puntos. Sigue así.`);
+  saveBest();
+}
+
+// Lógica fallo
+function onWrong(item){
+  state.streak = 0;
+  state.answered += 1;
+  // Retroalimentación en pantalla
+  showModal('Respuesta incorrecta', `La respuesta correcta es: "${item.choices[item.correct]}".\n\n${item.exp}`, true);
+  checkBadges();
+  saveBest();
+}
+
+// Avanzar a la siguiente pregunta
+btnNext.addEventListener('click', ()=>{
+  // si ya llegamos al final, reiniciar o mostrar resumen
+  if(state.idx >= questions.length - 1){
+    endGame();
+    return;
+  }
+  state.idx++;
+  updateUIForQuestion(state.idx);
+  btnNext.disabled = true;
+});
+
+// Empezar
+btnStart.addEventListener('click', ()=>{
+  startGame();
+});
+
+function startGame(){
+  // Reset de estado (pero mantener best)
+  state.idx = 0;
+  state.score = 0;
+  state.correctCount = 0;
+  state.streak = 0;
+  state.answered = 0;
+  // shuffle preguntas opcional: para evaluación quizá mantener orden; aquí lo dejamos fijo para control docente.
+  updateUIForQuestion(state.idx);
+  btnStart.textContent = 'Reiniciar';
+  // badges iniciales
+  badgesArea.innerHTML = '<div class="badge"><div class="icon">⭐</div>Jugador activo</div>';
+  setProgress();
+}
+
+// Modal
+function showModal(title, msg, isError=false){
+  modal.classList.remove('hidden');
+  modalTitle.textContent = title;
+  modalMsg.textContent = msg;
+  if(isError){
+    modalTitle.style.color = '#b02a2a';
+  } else {
+    modalTitle.style.color = '#0b694f';
+  }
+}
+modalClose.addEventListener('click', ()=> {
+  modal.classList.add('hidden');
+  // permitir avanzar (siguiente) si no estamos en el final
+  if(state.idx >= questions.length - 1){
+    endGame();
+  }
+});
+
+// Final del juego
+function endGame(){
+  modal.classList.remove('hidden');
+  modalTitle.textContent = 'Juego finalizado';
+  modalMsg.innerHTML = `Resumen:<br>Correctas: <strong>${state.correctCount}</strong><br>Puntaje: <strong>${state.score}</strong><br>Mejor puntaje: <strong>${state.bestScore}</strong>`;
+  // desbloqueo de badges final
+  checkBadges(true);
+  // reset index para permitir reinicio
+  state.idx = -1;
+  btnNext.disabled = true;
+  btnStart.textContent = 'Comenzar otra vez';
+}
+
+// Badges: 5, 10, 15 aciertos
+function checkBadges(final=false){
+  const c = state.correctCount;
+  if(c >= 5){
+    unlockBadge(1);
+  }
+  if(c >= 10){
+    unlockBadge(2);
+  }
+  if(c >= 15){
+    unlockBadge(3);
+  }
+  // streak badge
+  if(state.streak >= 3 && !document.getElementById('streakBadge')){
+    const b = document.createElement('div');
+    b.className = 'badge';
+    b.id = 'streakBadge';
+    b.innerHTML = `<div class="icon">🔥</div>Racha x${state.streak}`;
+    badgesArea.appendChild(b);
+    setTimeout(()=> b.classList.add('glow'), 600);
+  }
+  // actualizar badges area
+  if(final){
+    // añadir resumen badge
+    const finalB = document.createElement('div');
+    finalB.className = 'badge';
+    finalB.innerHTML = `<div class="icon">🎓</div>Finalizó — ${state.correctCount} correctas`;
+    badgesArea.appendChild(finalB);
+  }
+}
+
+function unlockBadge(id){
+  if(!allBadges[id]) return;
+  allBadges[id].style.opacity = '1';
+  allBadges[id].style.transform = 'scale(1.02)';
+  allBadges[id].style.boxShadow = '0 8px 26px rgba(0,0,0,0.2)';
+}
+
+// Guardar mejor puntuación en localStorage
+function saveBest(){
+  if(state.score > state.bestScore){
+    state.bestScore = state.score;
+    localStorage.setItem('eco_best', state.bestScore.toString());
+  }
+}
+
+// Al cargar la página: mostrar resumen inicial de premios
+(function init(){
+  // render initial progress and prizes
+  setProgress();
+  renderPrizeList();
+  // marcar badges grises si no desbloqueadas
+  Object.values(allBadges).forEach(b => {
+    b.style.opacity = '0.45';
+  });
+  // Mostrar best score si existe
+  if(state.bestScore > 0){
+    const b = document.createElement('div');
+    b.className = 'badge';
+    b.innerHTML = `<div class="icon">🏅</div>Mejor: ${state.bestScore}`;
+    badgesArea.appendChild(b);
+  }
+  // Atajo teclado: tecla N para siguiente
+  document.addEventListener('keydown', (e)=>{
+    if(e.key.toLowerCase() === 'n' && !btnNext.disabled){
+      btnNext.click();
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
